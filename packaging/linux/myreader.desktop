@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=MyReader
+GenericName=PDF Reader
+Comment=Read PDF documents
+Exec=myreader %f
+Icon=myreader
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;
+Keywords=pdf;document;viewer;reader;
+StartupNotify=true
+StartupWMClass=myreader
