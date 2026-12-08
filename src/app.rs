@@ -2274,11 +2274,12 @@ impl Reader {
 
   fn render_welcome(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
     let theme = cx.theme();
-    let (fg, card, border, muted) = (
+    let (fg, card, border, muted, hover) = (
       theme.foreground,
       theme.background,
       theme.border,
       theme.muted_foreground,
+      theme.list_hover,
     );
     let recent: Vec<(usize, PathBuf)> = self.recent.iter().cloned().enumerate().collect();
     v_flex().size_full().items_center().justify_center().child(
@@ -2321,11 +2322,24 @@ impl Reader {
               .child("Recent files"),
           )
           .children(recent.into_iter().map(|(i, path)| {
-            Button::new(("recent", i))
-              .label(file_name(&path))
-              .ghost()
-              .small()
-              .tooltip(path.display().to_string())
+            // A wrapping row rather than a Button, so long file names break
+            // onto several lines instead of overflowing the card.
+            let full_path = path.display().to_string();
+            div()
+              .id(("recent", i))
+              .w_full()
+              .min_w_0()
+              .px_3()
+              .py_1()
+              .rounded_md()
+              .text_sm()
+              .text_center()
+              .cursor_pointer()
+              .hover(move |s| s.bg(hover))
+              .child(file_name(&path))
+              .tooltip(move |window, cx| {
+                gpui_kit::component::tooltip::Tooltip::new(full_path.clone()).build(window, cx)
+              })
               .on_click(
                 cx.listener(move |this, _, window, cx| this.open_path(path.clone(), window, cx)),
               )
